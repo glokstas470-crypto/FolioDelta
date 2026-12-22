@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible reader, launcher or update problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For sensitive issues use SECURITY.md. Please do not attach private books, state, personal paths or tokens."
+  - type: input
+    id: system
+    attributes:
+      label: FolioDelta version, platform and architecture
+      placeholder: "0.2.0 · Windows 11 x64"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected result and actual result
+      description: "Can you reproduce it with the bundled CC0 demo? Note any updates or index operations before it happened."
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Sanitized output (optional)
+      description: "If relevant, distinguish patch size, retained layer and temporary space."

@@ -1,0 +1,15 @@
+* text=auto
+*.rs text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.cmd text eol=crlf
+*.zim binary
+*.fdp binary
+*.offer -text
+*.png binary
+*.crate binary
+THIRD-PARTY/** -text linguist-vendored
+vendor/** -text linguist-vendored

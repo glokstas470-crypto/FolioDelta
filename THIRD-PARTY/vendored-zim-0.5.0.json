@@ -1,0 +1,15 @@
+{
+  "LICENSE-APACHE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "LICENSE-MIT": "bc8dcbbd559a61b8a8c0c89d5c3e15d0dc47c6fae94e78ac428d6a7b7da3c4f9",
+  "src/cluster.rs": "6a536c270cef00061270a4d27adbf2ee855f3b32879fddf191c7b1a3ee6a1e2e",
+  "src/directory_entry.rs": "5a596398484bb65ab3905623a702370e90a2d6d411a0cd1b795566f7e839d79b",
+  "src/directory_iterator.rs": "3ce18fdeb176153cd308a261ad5e60df74da4f412aa355841ec3dc8759edc684",
+  "src/errors.rs": "f494ec0c69c115d743711fa0f736c01c31a5d6a9b10d2ac3011a84b984982e21",
+  "src/lib.rs": "837ccbf115dacd40e8012ac28b1ee19157944cbee8eb58887f4cdfffb5bb3b76",
+  "src/mime_type.rs": "777a882fe23b2c53ba9eb35c260e9e8d95bc8b3d5e38e6ebbb04b3ac45d5cba1",
+  "src/namespace.rs": "387a85da0ef3e5b966ec9579166874ecd6f3a6b4817e6bb2ccab8c892f48eebc",
+  "src/store.rs": "52ea189d2684b0effdd01e6b010c018ff01ce663fd14180d0249793c7505dbab",
+  "src/target.rs": "0098933de6dacc2dac6107bd6fe85d27a7b3021b3af691d7dca6a13bc11cbb38",
+  "src/uuid.rs": "83ca121e3edd7dbb6d5eab877efa214f0d1908ff207c2b1b75bdea3f3fda92b4",
+  "src/zim.rs": "d9b07e96c0415105687801132ac037e70fcfd607536bae7fc43a260a6f915229"
+}

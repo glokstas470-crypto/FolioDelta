@@ -1,0 +1,23 @@
+# Preparing a GitHub release
+
+This is a maintainer runbook, not an announcement. The source archive can be opened and built without an account. None of these steps publishes automatically. A human with the appropriate repository access decides visibility and publishes the release.
+
+## Make the repository useful before announcing it
+
+1. Create an empty repository under your chosen account or organization, then import **the contents** of the source folder at repository root, not the outer ZIP, an extracted binary release, or a directory nested inside another directory. Include dotfiles such as `.github/`. No upstream URL or owner is hardcoded; no personal access token belongs in source, screenshots, issues or chat.
+2. **Suggested name:** `foliodelta` (availability and account not verified). **About:** “An independent offline ZIM reader that updates books by downloading only what changed.” **Topics:** `zim`, `offline-first`, `offline-wikipedia`, `rust`, `delta-updates`, `local-first`, `sqlite`. Do not imply that Kiwix, openZIM or Wikimedia endorses this project.
+3. Preview both READMEs on the repository home page; check the screenshot, English/Russian switch and relative links. Use [the original social card](brand/social-preview.png) under **Settings → Social preview** on a public repository. Keep the repository URL field empty until a real project website exists. [GitHub social-preview guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview).
+4. Consider enabling private vulnerability reporting before inviting bug reports. Optional branch rules are an owner's choice; do not require an unexecuted check or enable settings silently.
+
+## Test, then stage downloadable files
+
+1. Read the [dependency advisory gate](ADVISORIES.md) and [license inventory](DEPENDENCIES.md), [format limits](../README.md) and [measured results](../VERIFY.md). Update version labels and notes together. Version **0.2.1** is the first proposed GitHub release; it is not evidence of a previous public tag. Preserve the original test archives across changes. Do not describe an official signing key or notarization without one.
+2. Run the native CI on the intended commit and require both Linux and Windows jobs to pass. Also open the extracted demo on a real Windows desktop before claiming interactive Windows validation. Confirm extracting to a folder with a space works, and that the browser shows only the local reader. Verify a real Linux extraction, not just a Cargo build.
+3. Run the separate release workflow for that commit/version (manual dispatch, or a matching version tag after review). It builds review artifacts, not a public Release. Download its output and extract GitHub's Actions artifact wrapper. Use the prepared Linux, Windows and source ZIPs **and their outer checksum manifest**, not the wrapper and not GitHub's auto-generated “Source code” archive as a substitute for platform builds.
+4. Independently check the file digests. Linux: `sha256sum -c SHA256SUMS.txt` in the release-assets folder. Windows PowerShell: `Get-FileHash .\FolioDelta-0.2.1-windows-x64.zip -Algorithm SHA256` and compare against the matching verified manifest line. Also verify each archive's **inner** `SHA256SUMS.txt` after extracting it. The outer checksum is calculated on a *final* ZIP, not a binary inside it. Compare against an independently trusted source where provenance matters. Never copy the previous local Windows archive's digest onto a newly built MSVC archive.
+5. Create a **draft** GitHub Release for the verified tag/commit. Start with the [0.2.1 notes](../CHANGELOG.md). Attach the platform ZIPs, source ZIP and manifest. Include both benefits and the measured CPU/disk tradeoff. Clearly distinguish exactly which target was built and tested. [GitHub: releases and draft releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
+6. Open the draft as a maintainer: verify filenames and size, download a ZIP and check its checksum. Check the social card and mobile README. Only publish when the owner authorizes it. The project does not require GitHub Pages, an external analytics account, payment, a hosted patch service or a registry release.
+
+## What not to upload
+
+No third-party Wiki snapshots, generated search indexes, real state databases, local paths, credentials, toolchains or compiled targets in the Git tree. The tiny committed `.zim` files are the project's fictional CC0 fixtures; they are intentional. Larger real data used in verification is not redistributed. Installers and code signing are not claimed.

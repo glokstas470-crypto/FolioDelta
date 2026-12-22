@@ -1,0 +1,10 @@
+FolioDelta-Offer/1
+previous_sha256=b8732a4e0f5cd7c1e177b8d4006bbdad3a8b35c843c4d96f188c0fb7aeff21d2
+target_sha256=57807aa97120beb14171b0616b65d75abc7eba027d267916107f8bb9bfb5ce35
+patch_sha256=e1f8e9d63a4212370888d8f6282df4e279fe7a0f429125fb7693c8d852c2fa30
+patch_bytes=507
+full_bytes=387661
+added=1
+modified=3
+removed=1
+changed_item_bytes=990

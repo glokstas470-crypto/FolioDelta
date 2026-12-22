@@ -1,0 +1,24 @@
+[package]
+name = "zim"
+version = "0.5.0"
+edition = "2021"
+authors = ["Friedel Ziegelmayer <dignifiedquire@gmail.com>", "Andrew Chin <achin@eminence32.net>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dignifiedquire/zim"
+description = "Unmodified zim 0.5.0 library sources, with a FolioDelta library-only dependency manifest"
+publish = false
+autobins = false
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+bitreader = "0.3"
+byteorder = "1"
+md-5 = "0.11"
+memmap = { package = "memmap2", version = "0.9" }
+thiserror = "2"
+xz2 = "0.1"
+zstd = "0.13"

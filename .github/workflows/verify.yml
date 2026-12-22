@@ -1,0 +1,73 @@
+name: Verify
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  LZMA_API_STATIC: '1'
+
+jobs:
+  native:
+    name: Native / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            binary: target/release/foliodelta
+          - os: windows-2022
+            binary: target/release/foliodelta.exe
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install pinned official Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
+      - name: Check repository links, brand assets and committed notice inventory
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python3 scripts/check_repository.py
+          python3 scripts/audit_licenses.py --registry-cache "${CARGO_HOME:-$HOME/.cargo}/registry/cache"
+      - name: Format and lint
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets --locked --offline -- -D warnings
+      - name: Unit and transaction tests
+        run: cargo test --release --all-targets --locked --offline
+      - name: Build native executable
+        run: cargo build --release --locked --offline
+      - name: Exercise the loopback reader and all three editions
+        run: python tests/e2e_reader.py "${{ matrix.binary }}"
+      - name: Exercise Linux launcher, index and resumable HTTPS
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          python3 tests/e2e_library.py target/release/foliodelta
+          python3 tests/reader_index.py target/release/foliodelta
+          python3 tests/e2e_fetch.py target/release/foliodelta
+      - name: Compare catalog, redirects and article bytes to independent libzim
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/folio-oracle"
+          py="$RUNNER_TEMP/folio-oracle/bin/python"
+          # Official CPython abi3 Linux x86-64 wheel. No Python dependency enters the executable.
+          printf '%s\n' 'libzim==4.1.0 --hash=sha256:cd26c60e90a2d7f619a6db98e89892d1f429cdbb80d47a4318a659b1d985db1f' > "$RUNNER_TEMP/folio-oracle.txt"
+          "$py" -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/folio-oracle.txt"
+          "$py" tests/e2e_projection.py target/release/foliodelta fixtures/base.zim fixtures/update-1.zim fixtures/update-2.zim

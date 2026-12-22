@@ -1,0 +1,16 @@
+name: Feature or compatibility request
+description: Describe an offline reading or edition-update workflow
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What do you want to do, and what happens today?
+      description: "If known, include your reader/publisher role, platform and constraints such as available disk or bandwidth."
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: What would a successful result look like?
+    validations:
+      required: true

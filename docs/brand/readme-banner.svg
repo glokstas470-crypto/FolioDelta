@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="328" viewBox="0 0 1200 328" role="img" aria-labelledby="title desc">
+<title id="title">FolioDelta — offline editions</title>
+<desc id="desc">Two editions of the same page, connected by the one line that changed.</desc>
+<defs>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#99b9a0" stroke-width=".65" opacity=".19"/></pattern>
+  <g id="folio"><path d="M2 7Q2 2 7 2H104l26 26v157q0 5-5 5H7q-5 0-5-5Z" fill="#e8e8d8"/><path d="M0 5Q0 0 5 0h97l26 26v157q0 5-5 5H5q-5 0-5-5Z" fill="#f9f6e9"/><path d="M102 0v21q0 5 5 5h21" fill="#d1d8c4"/><path d="M17 53h65M17 71h91M17 84h78M17 130h91M17 143h62" fill="none" stroke="#8b9d8c" stroke-width="3.5" stroke-linecap="round"/><path d="M17 165h94" fill="none" stroke="#cbd1bc"/></g>
+</defs>
+<rect width="1200" height="328" rx="22" fill="#143e32"/>
+<g>
+<path d="M630 0h558q12 0 12 18v292q0 18-18 18H630z" fill="url(#grid)"/>
+<g fill="none" stroke="#719274" opacity=".33"><path d="M638-28c104 82 123 232 29 384M682-36c105 90 121 228 33 393M1103-45c-90 125-90 251 8 413"/></g>
+<g transform="translate(51 39) scale(.72)"><path fill="#f8f5e8" d="M13 21 43 14 55 20 25 27v9l17-4 10 5-27 7v15l-12-6z"/><path fill="#b5d58c" d="m25 27 30-7v7l-30 7z"/><path fill="#91b879" d="m25 44 27-7v7l-27 7z"/></g>
+<text x="116" y="68" fill="#c4dca3" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="2.6">OFFLINE ZIM LIBRARY</text>
+<text x="58" y="181" fill="#fbf7e9" font-family="Georgia,'Times New Roman',serif" font-size="100" letter-spacing="-5.5">FolioDelta</text>
+<text x="65" y="236" fill="#d7e5d4" font-family="Arial,Helvetica,sans-serif" font-size="27">One archive. Many editions.</text>
+<path d="M66 281h65" stroke="#b4d589" stroke-width="3"/>
+<g transform="translate(706 68) rotate(-6 64 93)">
+  <use href="#folio"/><text x="16" y="33" fill="#2c5041" font-family="Georgia,serif" font-weight="bold" font-size="21">01</text>
+  <path d="M14 96h98v20H14z" fill="#e9dbc0"/><path d="M20 106h64" stroke="#987c58" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+<path d="M850 170h88m-7-6 8 6-8 6" fill="none" stroke="#c3df9d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="874" y="150" width="34" height="37" rx="7" fill="#c3df9d"/><path d="m891 159 9 18h-18z" fill="none" stroke="#214536" stroke-width="2.6" stroke-linejoin="round"/>
+<g transform="translate(951 71) rotate(5 64 93)">
+  <use href="#folio"/><text x="16" y="33" fill="#2c5041" font-family="Georgia,serif" font-weight="bold" font-size="21">02</text>
+  <path d="M14 96h98v20H14z" fill="#c0dba1"/><path d="M20 106h75" stroke="#497149" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+<circle cx="1156" cy="45" r="4.5" fill="#b5d58c"/><circle cx="1156" cy="45" r="10" fill="none" stroke="#698b70"/>
+</g></svg>
