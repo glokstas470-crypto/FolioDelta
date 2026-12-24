@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Search article and redirect titles without building a disk index. Tick **Только заголовки** in the reader, or use `search STATE QUERY --titles`. Default full-text search, existing indexes and update formats are unchanged.
+
 ## 0.2.1 — dependency maintenance and repository release kit
 
 - Updated bundled SQLite to 3.55.0, replaced the obsolete memory-map dependency, and removed an unused upstream CLI timer and its old JSON chain without changing the ZIM reader's 11 upstream module files.

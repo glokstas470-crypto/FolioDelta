@@ -5,7 +5,7 @@ use crate::{
     needle,
     reader_text::{decode, document_for, enc, escape, is_article, mime_base},
     search::{Index, Mode},
-    search_item, title, SearchHit,
+    search_item, title, title_match, SearchHit,
 };
 use anyhow::{bail, ensure, Context, Result};
 use std::{
@@ -72,9 +72,10 @@ impl Response {
         s.write_all(&self.body)
     }
 }
-fn form(query: &str) -> String {
+fn form(query: &str, titles: bool) -> String {
+    let checked = if titles { " checked" } else { "" };
     format!(
-        r#"<form class="search" action="/search" method="get" role="search"><label class="sr" for="query">Поиск по названию и тексту</label><input id="query" name="q" type="search" placeholder="Слово или фраза из статьи" maxlength="256" value="{}" required><button type="submit">Найти</button></form>"#,
+        r#"<form action="/search" method="get" role="search"><div class="search"><label class="sr" for="query">Поиск по библиотеке</label><input id="query" name="q" type="search" placeholder="Слово или фраза" maxlength="256" value="{}" required><button type="submit">Найти</button></div><label class="title-scope"><input type="checkbox" name="scope" value="titles"{checked}> Только заголовки (без индекса)</label></form>"#,
         escape(query)
     )
 }
@@ -160,7 +161,7 @@ impl Catalog {
         let end = start.saturating_add(PAGE).min(count);
         let mut main = format!(
             r#"<section class="hero"><p class="kicker">Личная коллекция / ZIM</p><h1>Библиотека без сети</h1><p class="sub">Читайте сохранённые статьи и находите нужные фразы в их тексте. Всё остаётся на этом компьютере.</p>{}</section>{mi}<div class="sectionhead"><h2>Каталог материалов</h2><span class="pill">{} в каталоге</span></div>"#,
-            form(""),
+            form("", false),
             count
         );
         if count == 0 {
@@ -186,7 +187,7 @@ impl Catalog {
         main.push_str("</nav>");
         Response::edition_html(200, "Каталог", &main, &self.edition)
     }
-    fn search(&self, r: &Reader, query: &str, cursor: usize) -> Result<Response> {
+    fn search(&self, r: &Reader, query: &str, cursor: usize, titles: bool) -> Result<Response> {
         let q = match needle(query) {
             Ok(q) => q,
             Err(_) => {
@@ -197,8 +198,20 @@ impl Catalog {
                 ))
             }
         };
-        let mode = Index::inspect(&self.state, &self.edition);
-        let mut mi = mode_intro(&mode);
+        // Title-only search can serve an unindexed or freshly updated edition
+        // from its pinned catalog; it never opens the index or reads a body.
+        let mode = if titles {
+            Mode::Missing
+        } else {
+            Index::inspect(&self.state, &self.edition)
+        };
+        let mut mi = if titles {
+            String::from(
+                r#"<div class="searchinfo" data-search-mode="titles"><div><strong>Только заголовки</strong><span>Проверяются названия статей и переходов, без чтения их текста.</span></div></div>"#,
+            )
+        } else {
+            mode_intro(&mode)
+        };
         if let Mode::Ready(idx) = &mode {
             if let Ok(response) = self.indexed(idx, query, &q, cursor) {
                 return Ok(response);
@@ -212,16 +225,24 @@ impl Catalog {
         let mut skipped = 0;
         let mut rows = String::new();
         let now = Instant::now();
-        while i < n && i - start < 256 && hits < PAGE {
+        let budget = if titles { 4096 } else { 256 };
+        while i < n && i - start < budget && hits < PAGE {
             let e = &self.all[self.articles[i]];
             i += 1;
-            match search_item(r, e, &q)? {
-                SearchHit::Yes(snippet) => {
-                    row(&mut rows, e, &snippet);
+            if titles {
+                if title_match(e, &q) {
+                    row_fields(&mut rows, &e.path, title(e), "", Some(&q));
                     hits += 1;
                 }
-                SearchHit::TooLarge => skipped += 1,
-                SearchHit::No => {}
+            } else {
+                match search_item(r, e, &q)? {
+                    SearchHit::Yes(snippet) => {
+                        row(&mut rows, e, &snippet);
+                        hits += 1;
+                    }
+                    SearchHit::TooLarge => skipped += 1,
+                    SearchHit::No => {}
+                }
             }
             if now.elapsed() >= Duration::from_millis(1500) {
                 break;
@@ -229,7 +250,7 @@ impl Catalog {
         }
         let mut main = format!(
             r#"<div class="crumbs"><a href="/">Каталог</a> / Поиск</div><section class="pagehead"><p class="kicker">Поиск по библиотеке</p><h1>Результаты поиска</h1>{}</section>{mi}<div class="sectionhead"><h2>«{}»</h2><span class="pill">Найдено здесь: {hits}</span></div>"#,
-            form(query),
+            form(query, titles),
             escape(query)
         );
         if !rows.is_empty() {
@@ -247,7 +268,8 @@ impl Catalog {
             write!(main,"<p class=\"notice\">Для {skipped} крупных материалов проверены только заголовки.</p>").unwrap();
         }
         if i < n {
-            write!(main,"<nav class=\"paging\"><a class=\"button\" href=\"/search?q={}&amp;cursor={i}\">Продолжить поиск →</a></nav>",enc(query)).unwrap();
+            let scope = if titles { "&amp;scope=titles" } else { "" };
+            write!(main,"<nav class=\"paging\"><a class=\"button\" href=\"/search?q={}&amp;cursor={i}{scope}\">Продолжить поиск →</a></nav>",enc(query)).unwrap();
         }
         Ok(Response::edition_html(200, "Поиск", &main, &self.edition))
     }
@@ -268,7 +290,7 @@ impl Catalog {
         };
         let mut main = format!(
             r#"<div class="crumbs"><a href="/">Каталог</a> / Поиск</div><section class="pagehead"><p class="kicker">Индекс этого издания</p><h1>Результаты поиска</h1>{}</section><div class="searchinfo indexed" data-search-mode="indexed"><div><strong>Быстрый поиск</strong><span>{kind}</span></div><b>FTS5</b></div><div class="sectionhead"><h2>«{}»</h2><span class="pill" data-total="{total}">Найдено: {total}</span></div>"#,
-            form(query),
+            form(query, false),
             escape(query)
         );
         if rows.is_empty() {
@@ -486,8 +508,13 @@ fn route(r: &Reader, cat: &Catalog, target: &str) -> Result<Response> {
             mime: "image/png",
             body: Vec::new(),
         },
-        "/search" => match (params.get("q"), number("cursor")) {
-            (Some(q), Some(cursor)) => cat.search(r, q, cursor)?,
+        "/search" => match (
+            params.get("q"),
+            number("cursor"),
+            params.get("scope").map(String::as_str),
+        ) {
+            (Some(q), Some(cursor), None) => cat.search(r, q, cursor, false)?,
+            (Some(q), Some(cursor), Some("titles")) => cat.search(r, q, cursor, true)?,
             _ => bad(),
         },
         "/article" | "/asset" => match params.get("p") {

@@ -58,6 +58,9 @@ Smaller transfers can take more CPU time to build and apply. Changed media, rena
 
 ## Search, storage and limits
 
+**In this source version (not the 0.2.1 download): know part of the title?** In the local reader, tick **Только заголовки** (titles only), or run `foliodelta search STATE "blue bridge" --titles`. This checks article and redirect titles, not article bodies, and needs no search index. It follows the edition you opened; reopen the reader after an update. Leave the box unchecked to search full text.
+
+
 - **Search works without an index.** Scan the current edition, or run `foliodelta index STATE` for ranked results with a count and highlighted matches. In the 0.2.0 benchmark, the optional index for a 4.29 MB Bulgarian Wikibooks archive occupied 19.79 MB. After an edition change, the reader falls back to a scan until you rebuild it. `foliodelta unindex STATE` removes the search data, not the book.
 - **The reader renders articles, not arbitrary sites.** Text, tables, internal links and local PNG/JPEG/GIF/WebP images are supported; archive scripts and external assets are not loaded. [Catalogue](docs/reader-home.png) · [Article view](docs/reader-article.png)
 - **Check compatibility before a large download.** The 0.2 series supports modern single-file ZIM 6.1+ with the C content namespace and uncompressed or Zstandard clusters, up to two million content entries subject to memory and size limits. A full English Wikipedia archive and Android are not validated targets. When upgrading a 0.1 library, back up the closed state directory before applying a 0.2 patch that migrates it.

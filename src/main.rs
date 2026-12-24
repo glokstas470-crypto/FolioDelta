@@ -30,7 +30,7 @@ const HELP: &str = "FolioDelta — автономная библиотека ZIM
   foliodelta read STATE PATH             Вывести исходные байты, учитывая переходы
   foliodelta unindex STATE               Удалить только локальный поисковый индекс
   foliodelta index STATE [--rebuild]    Собрать необязательный поисковый индекс
-  foliodelta search STATE QUERY          Искать в заголовках и тексте статей
+  foliodelta search STATE QUERY [--titles] Искать везде или только в заголовках
   foliodelta serve STATE [PORT] [--open] Локальный сайт (порт по умолчанию: 8787)
 
 Порт 0 выбирает свободный порт, --open запускает браузер. Для остановки: Ctrl+C.";
@@ -64,11 +64,15 @@ pub fn needle(s: &str) -> Result<String> {
     }
     Ok(q)
 }
+/// Both search scopes use the same title semantics, including a path fallback.
+pub fn title_match(e: &Entry, q: &str) -> bool {
+    normalized(title(e)).to_lowercase().contains(q)
+}
 pub fn search_item(r: &Reader, e: &Entry, q: &str) -> Result<SearchHit> {
     if !browsable(e) {
         return Ok(SearchHit::No);
     }
-    if normalized(title(e)).to_lowercase().contains(q) {
+    if title_match(e, q) {
         return Ok(SearchHit::Yes(String::new()));
     }
     let Some(text) = search::body(r, e)? else {
@@ -189,12 +193,21 @@ fn run() -> Result<()> {
             let bytes = Reader::open(Path::new(state))?.read(path)?;
             io::stdout().lock().write_all(&bytes)?;
         }
-        ["search", state, query] => {
+        ["search", state, query] | ["search", state, query, "--titles"] => {
             let q = needle(query)?;
             let r = Reader::open(Path::new(state))?;
             let mut skipped = 0;
             let out = io::stdout();
             let mut out = io::BufWriter::new(out.lock());
+            if a.len() == 4 {
+                for e in r.entries()? {
+                    if browsable(&e) && title_match(&e, &q) {
+                        writeln!(out, "{}\t{}\t", clean(&e.path), clean(title(&e)))?;
+                    }
+                }
+                out.flush()?;
+                return Ok(());
+            }
             if let Mode::Ready(idx) = Index::inspect(Path::new(state), r.edition()) {
                 idx.visit(&q, 0, None, |h| {
                     writeln!(

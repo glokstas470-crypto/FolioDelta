@@ -61,3 +61,5 @@ if __name__=='__main__':
                 p=d/f'p{i}';sha=run(binary,'publish',zs[i-1],z,p).decode().strip();run(binary,'apply',state,p,sha)
             inspect(binary,state,i)
     print('PASS: all three editions searched offline, localhost HTTP home/article/UTF-8 path/image/404/search and no external HTML subresources on exemplar.')
+    from e2e_titles import check as check_titles
+    check_titles()

@@ -12,3 +12,5 @@
 .row mark{color:inherit;background:#e2edb8;border-radius:3px;padding:0 .09em;font-weight:650}
 
 .reader>img{display:block;margin:.65em 0}
+
+.title-scope{display:inline-flex;align-items:center;gap:.45em;margin-top:.65rem;font-size:.9rem;cursor:pointer}.title-scope input{width:1rem;height:1rem;accent-color:var(--green)}
